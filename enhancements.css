@@ -1,0 +1,677 @@
+/* =========================================================================
+   StayPilot Enhancement Layer — Smooth Motion & Paid Tier Showcase
+   Layered cleanly on top of the existing bundle without rebuilding.
+   ========================================================================= */
+
+:root {
+  --sp-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --sp-ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --sp-teal: #14b8a6;
+  --sp-teal-bright: #2dd4bf;
+  --sp-cyan: #06b6d4;
+  --sp-navy: #0b192c;
+  --sp-amber: #f59e0b;
+}
+
+/* ---------- 1. Scroll progress & Route transition bars ---------- */
+#sp-scroll-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #0d9488, #14b8a6, #2dd4bf, #38bdf8);
+  z-index: 9999;
+  pointer-events: none;
+  box-shadow: 0 0 10px rgba(20, 184, 166, 0.45);
+  transition: transform 80ms linear;
+}
+
+#sp-route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: linear-gradient(90deg, transparent, #2dd4bf, #38bdf8, transparent);
+  z-index: 10000;
+  pointer-events: none;
+  opacity: 0;
+}
+
+#sp-route-progress.is-active {
+  animation: sp-enh-route-bar 520ms var(--sp-ease-out) forwards;
+}
+
+@keyframes sp-enh-route-bar {
+  0% { width: 0%; opacity: 1; }
+  65% { width: 85%; opacity: 1; }
+  100% { width: 100%; opacity: 0; }
+}
+
+/* ---------- 2. Page / Route Entrance ---------- */
+.sp-route-enter {
+  animation: sp-enh-route-enter 440ms var(--sp-ease-out) both;
+}
+
+@keyframes sp-enh-route-enter {
+  from {
+    opacity: 0.25;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- 3. Scroll-Reveal System ---------- */
+.sp-reveal {
+  opacity: 0;
+  transform: translateY(20px) scale(0.99);
+  transition:
+    opacity 580ms var(--sp-ease-out) var(--sp-delay, 0ms),
+    transform 620ms var(--sp-ease-out) var(--sp-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.sp-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* ---------- 4. Hero Ambient Motion ---------- */
+.sp-hero-enhanced {
+  position: relative;
+  overflow: hidden;
+}
+
+.sp-hero-grid-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(45, 212, 191, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45, 212, 191, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 40%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 40%, #000 30%, transparent 100%);
+  animation: sp-enh-grid-drift 22s linear infinite;
+}
+
+@keyframes sp-enh-grid-drift {
+  0% { background-position: 0 0, 0 0; }
+  100% { background-position: 48px 48px, 48px 48px; }
+}
+
+.sp-hero-orb {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(72px);
+  opacity: 0.42;
+  will-change: transform;
+}
+
+.sp-hero-orb--one {
+  width: 340px;
+  height: 340px;
+  top: -90px;
+  right: 8%;
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.45), transparent 70%);
+  animation: sp-enh-orb-float 9s ease-in-out infinite alternate;
+}
+
+.sp-hero-orb--two {
+  width: 280px;
+  height: 280px;
+  bottom: -60px;
+  left: 38%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.3), transparent 70%);
+  animation: sp-enh-orb-float 12s ease-in-out -3s infinite alternate-reverse;
+}
+
+@keyframes sp-enh-orb-float {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(18px, -16px, 0) scale(1.06); }
+  100% { transform: translate3d(-14px, 12px, 0) scale(0.96); }
+}
+
+/* ---------- 5. Tactile Buttons & Sheen Sweep ---------- */
+.sp-btn-shine {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 220ms var(--sp-ease-spring),
+    box-shadow 260ms var(--sp-ease-out),
+    background-color 200ms ease !important;
+}
+
+.sp-btn-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+
+.sp-btn-shine:hover::after {
+  animation: sp-enh-shine 700ms var(--sp-ease-out);
+}
+
+.sp-btn-shine:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 24px -8px rgba(13, 148, 136, 0.45);
+}
+
+.sp-btn-shine:active {
+  transform: translateY(0) scale(0.975);
+}
+
+@keyframes sp-enh-shine {
+  0% { left: -120%; }
+  100% { left: 165%; }
+}
+
+/* ---------- 6. Spotlight Card Hover ---------- */
+.sp-spotlight {
+  position: relative;
+  transition:
+    transform 320ms var(--sp-ease-out),
+    box-shadow 320ms var(--sp-ease-out),
+    border-color 260ms ease !important;
+}
+
+.sp-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--sp-mx, 50%) var(--sp-my, 50%),
+    rgba(20, 184, 166, 0.11),
+    transparent 55%
+  );
+  transition: opacity 280ms ease;
+}
+
+.sp-spotlight:hover::before {
+  opacity: 1;
+}
+
+.sp-spotlight:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 36px -16px rgba(11, 25, 44, 0.2);
+}
+
+.dark .sp-spotlight:hover {
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- 7. Paid Pricing Tier Showcase ---------- */
+.sp-tier-card {
+  position: relative;
+  transition:
+    transform 340ms var(--sp-ease-out),
+    box-shadow 340ms var(--sp-ease-out),
+    border-color 260ms ease !important;
+  overflow: visible !important;
+}
+
+.sp-tier-card:hover {
+  transform: translateY(-6px);
+}
+
+.sp-tier-card ul li {
+  transition: transform 200ms var(--sp-ease-out), color 200ms ease;
+}
+
+.sp-tier-card ul li:hover {
+  transform: translateX(3px);
+}
+
+.sp-tier-card ul li svg {
+  transition: transform 260ms var(--sp-ease-spring);
+}
+
+.sp-tier-card ul li:hover svg {
+  transform: scale(1.22);
+}
+
+/* Free Starter Tier */
+.sp-tier-free {
+  border-color: rgba(148, 163, 184, 0.45);
+}
+
+/* Professional Tier — Animated Teal Aurora Glow */
+.sp-tier-pro {
+  border: 1.5px solid rgba(20, 184, 166, 0.85) !important;
+  box-shadow:
+    0 20px 48px -18px rgba(13, 148, 136, 0.42),
+    0 0 0 1px rgba(45, 212, 191, 0.22) !important;
+  animation: sp-enh-pro-glow 4.5s ease-in-out infinite;
+}
+
+.sp-tier-pro:hover {
+  transform: translateY(-8px) scale(1.012);
+  box-shadow:
+    0 28px 60px -18px rgba(13, 148, 136, 0.52),
+    0 0 0 1.5px rgba(45, 212, 191, 0.55) !important;
+}
+
+@keyframes sp-enh-pro-glow {
+  0%, 100% {
+    box-shadow:
+      0 20px 46px -18px rgba(13, 148, 136, 0.36),
+      0 0 0 1px rgba(45, 212, 191, 0.2);
+  }
+  50% {
+    box-shadow:
+      0 24px 56px -16px rgba(20, 184, 166, 0.52),
+      0 0 0 2px rgba(45, 212, 191, 0.42);
+  }
+}
+
+/* Enterprise Tier — Subtle Prestige Emerald/Amber Accent */
+.sp-tier-ent {
+  border: 1.5px solid rgba(245, 158, 11, 0.48) !important;
+  box-shadow: 0 18px 42px -20px rgba(217, 119, 6, 0.28) !important;
+}
+
+.sp-tier-ent:hover {
+  border-color: rgba(245, 158, 11, 0.78) !important;
+  box-shadow: 0 24px 52px -18px rgba(217, 119, 6, 0.38) !important;
+}
+
+/* Floating Tier Ribbons */
+.sp-tier-ribbon {
+  position: absolute;
+  top: -12px;
+  left: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  z-index: 5;
+  pointer-events: none;
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.35);
+}
+
+.sp-tier-ribbon--pro {
+  background: linear-gradient(90deg, #0d9488, #14b8a6, #06b6d4);
+  background-size: 200% 100%;
+  color: #041b19;
+  animation: sp-enh-ribbon-shift 4s ease-in-out infinite;
+}
+
+.sp-tier-ribbon--ent {
+  background: linear-gradient(90deg, #b45309, #f59e0b, #fbbf24);
+  background-size: 200% 100%;
+  color: #1c1103;
+  animation: sp-enh-ribbon-shift 5s ease-in-out infinite;
+}
+
+.sp-tier-ribbon--free {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.dark .sp-tier-ribbon--free {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+@keyframes sp-enh-ribbon-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Highlighted feature rows inside paid tiers */
+.sp-feat-highlight {
+  font-weight: 600;
+  position: relative;
+}
+
+.sp-tier-pro .sp-feat-highlight {
+  color: #0f766e;
+}
+
+.dark .sp-tier-pro .sp-feat-highlight,
+.bg-\[\#0b192c\] .sp-feat-highlight {
+  color: #5eead4;
+}
+
+.sp-tier-ent .sp-feat-highlight {
+  color: #b45309;
+}
+
+.dark .sp-tier-ent .sp-feat-highlight {
+  color: #fcd34d;
+}
+
+/* ---------- 8. Interactive Value Strip & ROI Comparison Drawer ---------- */
+.sp-roi-shell {
+  max-width: 64rem;
+  margin: 1.75rem auto 0;
+  border-radius: 1rem;
+  border: 1px solid rgba(20, 184, 166, 0.28);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(240, 253, 250, 0.86));
+  box-shadow: 0 14px 34px -20px rgba(11, 25, 44, 0.22);
+  overflow: hidden;
+  transition: box-shadow 260ms ease, border-color 260ms ease;
+}
+
+.sp-roi-shell--billing {
+  max-width: 100%;
+  margin-top: 1.25rem;
+}
+
+.dark .sp-roi-shell {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(11, 37, 46, 0.88));
+  border-color: rgba(45, 212, 191, 0.28);
+}
+
+.sp-roi-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  padding: 1rem 1.25rem;
+}
+
+.sp-roi-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.sp-roi-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #14b8a6;
+  box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.55);
+  animation: sp-enh-pulse-dot 2.2s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes sp-enh-pulse-dot {
+  0% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.55); }
+  70% { box-shadow: 0 0 0 9px rgba(20, 184, 166, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0); }
+}
+
+.sp-roi-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #0b192c;
+}
+
+.dark .sp-roi-title {
+  color: #f8fafc;
+}
+
+.sp-roi-sub {
+  font-size: 0.74rem;
+  color: #475569;
+  margin-top: 1px;
+}
+
+.dark .sp-roi-sub {
+  color: #94a3b8;
+}
+
+.sp-roi-toggle {
+  appearance: none;
+  border: 1px solid rgba(13, 148, 136, 0.35);
+  background: #0b192c;
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.5rem 0.95rem;
+  border-radius: 0.6rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: transform 200ms var(--sp-ease-spring), background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.sp-roi-toggle:hover {
+  background: #0f766e;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -8px rgba(13, 148, 136, 0.5);
+}
+
+.sp-roi-toggle-arrow {
+  display: inline-block;
+  transition: transform 260ms var(--sp-ease-out);
+}
+
+.sp-roi-shell.is-open .sp-roi-toggle-arrow {
+  transform: rotate(180deg);
+}
+
+.sp-roi-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 360ms var(--sp-ease-out);
+}
+
+.sp-roi-shell.is-open .sp-roi-panel {
+  grid-template-rows: 1fr;
+}
+
+.sp-roi-panel-inner {
+  overflow: hidden;
+}
+
+.sp-roi-content {
+  padding: 0 1.25rem 1.25rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+/* ROI Estimator */
+.sp-roi-calc {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 0.85rem;
+  background: rgba(11, 25, 44, 0.035);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.dark .sp-roi-calc {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(148, 163, 184, 0.16);
+}
+
+.sp-roi-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 0.35rem;
+}
+
+.dark .sp-roi-label {
+  color: #cbd5e1;
+}
+
+.sp-roi-slider {
+  width: 100%;
+  accent-color: #0d9488;
+  cursor: pointer;
+}
+
+.sp-roi-result {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.75rem 0.95rem;
+  border-radius: 0.7rem;
+  background: #0b192c;
+  color: #ffffff;
+}
+
+.sp-roi-result-kicker {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #5eead4;
+  font-weight: 700;
+}
+
+.sp-roi-result-num {
+  font-size: 1.45rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+
+.sp-roi-result-note {
+  font-size: 0.7rem;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+
+/* Comparison Table */
+.sp-compare-wrap {
+  margin-top: 1rem;
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.sp-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+  min-width: 540px;
+}
+
+.sp-compare-table th,
+.sp-compare-table td {
+  padding: 0.58rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  color: #334155;
+}
+
+.dark .sp-compare-table th,
+.dark .sp-compare-table td {
+  color: #cbd5e1;
+}
+
+.sp-compare-table thead th {
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(11, 25, 44, 0.04);
+  color: #0b192c;
+}
+
+.dark .sp-compare-table thead th {
+  background: rgba(255, 255, 255, 0.04);
+  color: #f8fafc;
+}
+
+.sp-compare-table .is-pro-col {
+  background: rgba(20, 184, 166, 0.075);
+  font-weight: 600;
+  color: #0f766e;
+}
+
+.dark .sp-compare-table .is-pro-col {
+  background: rgba(20, 184, 166, 0.14);
+  color: #5eead4;
+}
+
+.sp-compare-table .is-ent-col {
+  background: rgba(245, 158, 11, 0.06);
+  font-weight: 600;
+  color: #b45309;
+}
+
+.dark .sp-compare-table .is-ent-col {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fcd34d;
+}
+
+.sp-compare-table tr:last-child td {
+  border-bottom: none;
+}
+
+.sp-compare-table tbody tr {
+  transition: background-color 180ms ease;
+}
+
+.sp-compare-table tbody tr:hover {
+  background: rgba(20, 184, 166, 0.045);
+}
+
+.sp-roi-disclaimer {
+  font-size: 0.66rem;
+  color: #64748b;
+  margin-top: 0.55rem;
+}
+
+.dark .sp-roi-disclaimer {
+  color: #94a3b8;
+}
+
+/* ---------- 9. Table Row & Card Smooth Micro-Interactions ---------- */
+tbody tr {
+  transition: background-color 160ms ease;
+}
+
+/* Smooth reduced motion respect */
+@media (prefers-reduced-motion: reduce) {
+  .sp-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .sp-route-enter,
+  .sp-hero-grid-overlay,
+  .sp-hero-orb,
+  .sp-tier-pro,
+  .sp-tier-ribbon--pro,
+  .sp-tier-ribbon--ent,
+  .sp-roi-dot,
+  #sp-route-progress.is-active {
+    animation: none !important;
+  }
+  .sp-btn-shine::after {
+    display: none !important;
+  }
+  .sp-tier-card,
+  .sp-spotlight,
+  .sp-roi-panel {
+    transition: none !important;
+  }
+}
