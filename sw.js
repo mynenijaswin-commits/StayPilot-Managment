@@ -1,4 +1,4 @@
-const CACHE_NAME = 'staypilot-pwa-v2';
+const CACHE_NAME = 'staypilot-pwa-v5';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
